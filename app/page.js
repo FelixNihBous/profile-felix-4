@@ -1,103 +1,145 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+// Removed Ant Design compatibility patch and CSS import as they were causing a build error.
+import { useState } from 'react';
+import { Typography, Divider, Button, Space, Input, message } from 'antd';
+import React from 'react';
+
+const { Title, Paragraph } = Typography;
+const { TextArea } = Input;
+
+export default function HomePage() {
+  const [profile, setProfile] = useState({
+    name: "Input Nama",
+    description: "Input Deskripsi",
+  });
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [editedName, setEditedName] = useState(profile.name);
+  const [editedDescription, setEditedDescription] = useState(profile.description);
+
+  const handleEditClick = () => {
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = () => {
+    setProfile({
+      name: editedName,
+      description: editedDescription,
+    });
+    setIsEditing(false);
+    message.success('Profil berhasil diperbarui!');
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditedName(profile.name);
+    setEditedDescription(profile.description);
+  };
+
+  const handleDeleteClick = () => {
+    setIsConfirmingDelete(true);
+  };
+
+  const handleConfirmDelete = () => {
+    setProfile({ name: "", description: "Profil telah dihapus." });
+    message.success('Profil berhasil dihapus!');
+    setIsConfirmingDelete(false);
+    setIsEditing(false);
+  };
+
+  const handleCancelDelete = () => {
+    setIsConfirmingDelete(false);
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 p-4 font-sans">
+      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl">
+        <div className="text-center">
+          {isEditing ? (
+            <>
+              <Input
+                value={editedName}
+                onChange={(e) => setEditedName(e.target.value)}
+                className="mt-1 mb-4"
+                placeholder="Nama"
+              />
+              <TextArea
+                rows={4}
+                value={editedDescription}
+                onChange={(e) => setEditedDescription(e.target.value)}
+                className="mt-1"
+                placeholder="Deskripsi"
+              />
+            </>
+          ) : (
+            <>
+              <Title level={2}>{profile.name}</Title>
+              <Paragraph className="text-gray-600 leading-relaxed">{profile.description}</Paragraph>
+            </>
+          )}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        <Divider />
+
+        <div className="flex justify-center">
+          <Space size="large">
+            {isConfirmingDelete ? (
+              <>
+                <Button
+                  type="primary"
+                  danger
+                  size="large"
+                  onClick={handleConfirmDelete}
+                >
+                  Ya, Hapus
+                </Button>
+                <Button
+                  size="large"
+                  onClick={handleCancelDelete}
+                >
+                  Tidak, Kembali
+                </Button>
+              </>
+            ) : isEditing ? (
+              <>
+                <Button
+                  type="primary"
+                  size="large"
+                  onClick={handleSaveEdit}
+                >
+                  Simpan
+                </Button>
+                <Button
+                  size="large"
+                  onClick={handleCancelEdit}
+                >
+                  Batal
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="primary"
+                  size="large"
+                  onClick={handleEditClick}
+                >
+                  Edit
+                </Button>
+                <Button
+                  type="primary"
+                  danger
+                  size="large"
+                  onClick={handleDeleteClick}
+                >
+                  Delete
+                </Button>
+              </>
+            )}
+          </Space>
+        </div>
+      </div>
     </div>
   );
 }
